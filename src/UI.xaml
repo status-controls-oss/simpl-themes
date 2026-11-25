@@ -215,7 +215,8 @@
           <Border Margin="0,10,0,0" Padding="10" Background="#16161A" CornerRadius="4"
                   BorderBrush="#2D2D33" BorderThickness="1">
             <DockPanel LastChildFill="True">
-              <Button x:Name="FontBtn" DockPanel.Dock="Right" Content="Font..."/>
+              <Button x:Name="FontBtn" DockPanel.Dock="Right" Content="Font..."
+                      ToolTip="Opens the Windows font dialog. It can take a few seconds to appear when many fonts are installed."/>
               <TextBlock x:Name="FontDisplay" VerticalAlignment="Center"
                          Foreground="#9CA3AF" Text="Font: (default)"/>
             </DockPanel>

@@ -61,7 +61,7 @@ function Invoke-ApplyTheme {
     $theme = Read-Theme -Path $Path
     if (-not $Label) { $Label = "$([IO.Path]::GetFileNameWithoutExtension($Path))-$(Get-Date -Format 'yyyyMMdd-HHmmss')" }
     $backupDir = Backup-CurrentSettings -BackupRoot (Join-Path $ScriptRoot 'backups') -Label "pre-$Label"
-    Write-Host "Backed up current settings to: $backupDir"
+    Write-ApplyStep "Backed up current settings to: $backupDir"
 
     # Auto-migrate legacy themes before resolving.
     if (-not $theme.schema -or [int]$theme.schema -lt 2 -or -not $theme.palette) {
@@ -72,7 +72,7 @@ function Invoke-ApplyTheme {
     if ($Sw -and $resolved.simplWindows) {
         $vals = Get-SmpwinValuesFromTheme -Theme $theme
         Set-SmpwinColors -Colors $vals
-        Write-Host "SIMPL Windows: wrote $($vals.Count) values to smpwin.ini"
+        Write-ApplyStep "SIMPL Windows: wrote $($vals.Count) values to smpwin.ini"
     }
 
     if ($Sp -and $resolved.simplPlus) {
@@ -90,7 +90,7 @@ function Invoke-ApplyTheme {
         }
         if ($colors.Count -or $font.Count) {
             Set-SplusEditorSettings -Colors $colors -Font $font
-            Write-Host "SIMPL+: wrote $($colors.Count) color(s) and $($font.Count) font value(s) to registry"
+            Write-ApplyStep "SIMPL+: wrote $($colors.Count) color(s) and $($font.Count) font value(s) to registry"
         }
     }
 }
@@ -107,9 +107,16 @@ if ($PSCmdlet.ParameterSetName -eq 'Apply') {
         Add-Content -LiteralPath $logPath -Value $Line -Encoding UTF8
         Write-Host $Line
     }
+    # A step line stamped with seconds since start, so a slow apply's log shows
+    # which step took the time.
+    $applyClock = [System.Diagnostics.Stopwatch]::StartNew()
+    function Write-ApplyStep {
+        param([string]$Line)
+        Write-ApplyLog ("[{0,6:N2}s] {1}" -f $applyClock.Elapsed.TotalSeconds, $Line)
+    }
 
     Write-ApplyLog "=== simpl-themes apply ==="
-    Write-ApplyLog "Time:      $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    Write-ApplyLog "Time:      $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff')"
     Write-ApplyLog "Script:    $ScriptRoot"
     Write-ApplyLog "Theme arg: $ApplyTheme"
     Write-ApplyLog "Switches:  -IncludeSimplWindows=$($IncludeSimplWindows.IsPresent)  -IncludeSimplPlus=$($IncludeSimplPlus.IsPresent)"
@@ -126,6 +133,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Apply') {
         Write-ApplyLog "ABORT: close $($running -join ' and ') first. They save their own settings when they exit, which would undo the theme."
         exit 1
     }
+    Write-ApplyStep "Checked SIMPL Windows and SIMPL+ are closed"
 
     try {
         if ($InstallDir) { [void](Get-SimplPaths -InstallDir $InstallDir) }
@@ -147,6 +155,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Apply') {
             Write-ApplyLog ""
         }
 
+        Write-ApplyStep "Read the theme"
         Invoke-ApplyTheme -Path $ApplyTheme -Sw:$IncludeSimplWindows -Sp:$IncludeSimplPlus -Label $BackupLabel
 
         # Read the registry back so we can confirm what actually landed. This is
@@ -165,7 +174,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Apply') {
         }
 
         Write-ApplyLog ""
-        Write-ApplyLog "Done. Log saved to: $logPath"
+        Write-ApplyStep "Done. Log saved to: $logPath"
         exit 0
     } catch {
         Write-ApplyLog ""
@@ -706,7 +715,19 @@ function Edit-Font {
     if (-not $script:CurrentTheme) { return }
     if (-not (Ensure-WritableTheme)) { return }
     $f = $script:CurrentTheme.simplPlus.font
-    $picked = Pick-Font -Name $f.name -Size ([int]$f.size) -Bold ([bool]$f.bold) -Italic ([bool]$f.italic)
+    # Windows' font dialog lists every installed font before it appears, which
+    # can take several seconds with hundreds installed. Say so, and draw the
+    # message before the dialog blocks the window.
+    $prevStatus = $ctl.StatusText.Text
+    $ctl.StatusText.Text = "Loading the font list - this can take a few seconds..."
+    $window.Cursor = [System.Windows.Input.Cursors]::Wait
+    $window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+    try {
+        $picked = Pick-Font -Name $f.name -Size ([int]$f.size) -Bold ([bool]$f.bold) -Italic ([bool]$f.italic)
+    } finally {
+        $window.Cursor = $null
+        $ctl.StatusText.Text = $prevStatus
+    }
     if (-not $picked) { return }
     $f.name   = $picked.name
     $f.size   = $picked.size
@@ -1338,38 +1359,28 @@ $ctl.ApplyBtn.Add_Click({
     $sp = [bool]$script:CurrentTheme.simplPlus
     $name = $script:CurrentTheme.name
     $ctl.StatusText.Text = "Applying '$name'..."
-    try {
-        # The apply always runs as a separate, hidden PowerShell process in
-        # headless apply mode, so every apply writes a log and reports through
-        # its exit code. If we're not admin this shows the UAC prompt; if we
-        # already are, it starts elevated without one.
-        $logPath = Join-Path (Join-Path $ScriptRoot 'backups') ("apply-" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + ".log")
-        $entryPath = Join-Path $ScriptRoot 'simpl-themes.ps1'
-        $argList = @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden',
-                     '-File',('"' + $entryPath + '"'),
-                     '-ApplyTheme',('"' + $tempPath + '"'),
-                     '-LogPath',('"' + $logPath + '"'))
-        # Hand over the install folder we resolved (see -InstallDir). Trim a
-        # trailing '\' so it can't escape the closing quote.
-        $installDir = (Get-SimplPaths).InstallDir
-        if ($installDir) { $argList += @('-InstallDir',('"' + $installDir.TrimEnd('\') + '"')) }
-        if ($sw) { $argList += '-IncludeSimplWindows' }
-        if ($sp) { $argList += '-IncludeSimplPlus' }
-        $proc = Start-ElevatedPowerShell -Arguments $argList
-        $proc.WaitForExit()
-        if ($proc.ExitCode -ne 0) {
-            $detail = if (Test-Path -LiteralPath $logPath) {
-                (Get-Content -LiteralPath $logPath -Tail 15) -join "`n"
-            } else { "(no log was written)" }
-            throw "Apply exited with code $($proc.ExitCode).`n`nLog: $logPath`n`n$detail"
-        }
 
-        # Live settings changed, so re-check which theme is active. Keep the
-        # theme being edited (and any unsaved edits) as they are.
-        if ($script:CurrentEntry) { Update-LiveState -PreferSelectId $script:CurrentEntry.Id -KeepEditor }
-        else                      { Update-LiveState }
-        $ctl.StatusText.Text = "Applied '$name'. Open SIMPL Windows / SIMPL+ to see it."
+    # The apply always runs as a separate, hidden PowerShell process in
+    # headless apply mode, so every apply writes a log and reports through its
+    # exit code. If we're not admin this shows the UAC prompt; if we already
+    # are, it starts elevated without one.
+    $logPath = Join-Path (Join-Path $ScriptRoot 'backups') ("apply-" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + ".log")
+    $entryPath = Join-Path $ScriptRoot 'simpl-themes.ps1'
+    $argList = @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden',
+                 '-File',('"' + $entryPath + '"'),
+                 '-ApplyTheme',('"' + $tempPath + '"'),
+                 '-LogPath',('"' + $logPath + '"'))
+    # Hand over the install folder we resolved (see -InstallDir). Trim a
+    # trailing '\' so it can't escape the closing quote.
+    $installDir = (Get-SimplPaths).InstallDir
+    if ($installDir) { $argList += @('-InstallDir',('"' + $installDir.TrimEnd('\') + '"')) }
+    if ($sw) { $argList += '-IncludeSimplWindows' }
+    if ($sp) { $argList += '-IncludeSimplPlus' }
+
+    try {
+        $proc = Start-ElevatedPowerShell -Arguments $argList
     } catch {
+        Remove-Item -LiteralPath $tempPath -ErrorAction SilentlyContinue
         # Answering No at the UAC prompt surfaces as Win32 error 1223
         # (ERROR_CANCELLED). That's a choice, not a failure, so no error dialog.
         if (Test-UacCancelled $_) {
@@ -1378,8 +1389,53 @@ $ctl.ApplyBtn.Add_Click({
             $ctl.StatusText.Text = "Apply failed: $($_.Exception.Message)"
             [System.Windows.MessageBox]::Show($_.Exception.Message,"Apply failed",'OK','Error') | Out-Null
         }
+        return
+    }
+
+    # Don't block the window while the apply runs (normally ~1s, but it has
+    # taken 10s+ when the system was busy): poll for it on a timer instead.
+    $script:ApplyJob = [pscustomobject]@{
+        Proc = $proc; LogPath = $logPath; TempPath = $tempPath; Name = $name
+        Started = [DateTime]::Now
+    }
+    $ctl.ApplyBtn.IsEnabled = $false
+    $window.Cursor = [System.Windows.Input.Cursors]::AppStarting
+    $script:ApplyTimer.Start()
+})
+
+# Ticks while an apply runs; finishes it once the apply process has exited.
+$script:ApplyJob   = $null
+$script:ApplyTimer = New-Object System.Windows.Threading.DispatcherTimer
+$script:ApplyTimer.Interval = [TimeSpan]::FromMilliseconds(250)
+$script:ApplyTimer.Add_Tick({
+    $job = $script:ApplyJob
+    if (-not $job) { $script:ApplyTimer.Stop(); return }
+    if (-not $job.Proc.HasExited) {
+        $secs = [int]([DateTime]::Now - $job.Started).TotalSeconds
+        if ($secs -ge 3) { $ctl.StatusText.Text = "Applying '$($job.Name)'... ($($secs)s)" }
+        return
+    }
+    $script:ApplyTimer.Stop()
+    $script:ApplyJob = $null
+    try {
+        if ($job.Proc.ExitCode -ne 0) {
+            $detail = if (Test-Path -LiteralPath $job.LogPath) {
+                (Get-Content -LiteralPath $job.LogPath -Tail 15) -join "`n"
+            } else { "(no log was written)" }
+            throw "Apply exited with code $($job.Proc.ExitCode).`n`nLog: $($job.LogPath)`n`n$detail"
+        }
+        # Live settings changed, so re-check which theme is active. Keep the
+        # theme being edited (and any unsaved edits) as they are.
+        if ($script:CurrentEntry) { Update-LiveState -PreferSelectId $script:CurrentEntry.Id -KeepEditor }
+        else                      { Update-LiveState }
+        $ctl.StatusText.Text = "Applied '$($job.Name)'. Open SIMPL Windows / SIMPL+ to see it."
+    } catch {
+        $ctl.StatusText.Text = "Apply failed: $($_.Exception.Message)"
+        [System.Windows.MessageBox]::Show($_.Exception.Message,"Apply failed",'OK','Error') | Out-Null
     } finally {
-        Remove-Item -LiteralPath $tempPath -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $job.TempPath -ErrorAction SilentlyContinue
+        $window.Cursor = $null
+        Refresh-PathsUI   # re-enables Apply if the SIMPL install is still found
     }
 })
 
@@ -1632,6 +1688,13 @@ Refresh-PathsUI
 Update-LiveState
 $window.Add_Loaded({ Load-SelectedTheme })
 $window.Add_Closing({
+    # Closing mid-apply would leave the temp theme behind and hide the result.
+    if ($script:ApplyJob -and -not $script:ApplyJob.Proc.HasExited) {
+        [System.Windows.MessageBox]::Show("A theme is still being applied. Wait for it to finish, then close.",
+            "Apply in progress",'OK','Information') | Out-Null
+        $args[1].Cancel = $true
+        return
+    }
     if ($script:IsDirty) {
         $r = [System.Windows.MessageBox]::Show(
             "You have unsaved changes to '$($script:CurrentTheme.name)'. Close anyway?",
