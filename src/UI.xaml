@@ -216,7 +216,7 @@
                   BorderBrush="#2D2D33" BorderThickness="1">
             <DockPanel LastChildFill="True">
               <Button x:Name="FontBtn" DockPanel.Dock="Right" Content="Font..."
-                      ToolTip="Opens the Windows font dialog. It can take a few seconds to appear when many fonts are installed."/>
+                      ToolTip="Pick the SIMPL+ editor font. Lists monospaced fonts only, as SIMPL+ does. It can take a moment to appear."/>
               <TextBlock x:Name="FontDisplay" VerticalAlignment="Center"
                          Foreground="#9CA3AF" Text="Font: (default)"/>
             </DockPanel>

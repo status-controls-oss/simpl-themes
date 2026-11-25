@@ -406,6 +406,10 @@ function Pick-Font {
     $dlg = New-Object System.Windows.Forms.FontDialog
     $dlg.ShowEffects = $false
     $dlg.FontMustExist = $true
+    # SIMPL+'s own Editor Preferences only offers monospaced fonts, so list
+    # just those (also far fewer to load than every installed font).
+    $dlg.FixedPitchOnly = $true
+    $dlg.AllowVerticalFonts = $false
     $style = [System.Drawing.FontStyle]::Regular
     if ($Bold)   { $style = $style -bor [System.Drawing.FontStyle]::Bold }
     if ($Italic) { $style = $style -bor [System.Drawing.FontStyle]::Italic }
