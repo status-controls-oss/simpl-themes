@@ -938,8 +938,11 @@ function New-GroupSwatch {
     return $b
 }
 
+# -KeepEditor rebuilds the list without reloading the editor: the row with
+# -SelectId is re-selected quietly (or nothing, if it's gone), so the working
+# copy and its unsaved edits stay as they are.
 function Refresh-ThemeList {
-    param([string]$SelectId)
+    param([string]$SelectId, [switch]$KeepEditor)
     if (-not $SelectId -and $ctl.ThemeList.SelectedItem -and $ctl.ThemeList.SelectedItem.Tag) {
         $SelectId = $ctl.ThemeList.SelectedItem.Tag.Id
     }
@@ -1094,6 +1097,7 @@ function Refresh-ThemeList {
 
     # Pick the selection target: the requested SelectId if present, otherwise
     # the first theme in the list.
+    $foundById = [bool]$newSel
     if (-not $newSel) {
         foreach ($it in $ctl.ThemeList.Items) {
             if ($it.Tag) { $newSel = $it; $selectedGroup = $it.Tag.Group; break }
@@ -1109,6 +1113,14 @@ function Refresh-ThemeList {
         Set-GroupExpanded -Group $g -Expanded $expanded
     }
 
+    if ($KeepEditor) {
+        if ($foundById) {
+            $ctl.ThemeList.SelectedItem = $newSel
+            $script:CurrentEntry = $newSel.Tag
+        }
+        $script:Suppress = $false
+        return
+    }
     $script:Suppress = $false
     if ($newSel) { $ctl.ThemeList.SelectedItem = $newSel }
 }
@@ -1327,32 +1339,35 @@ $ctl.ApplyBtn.Add_Click({
     $name = $script:CurrentTheme.name
     $ctl.StatusText.Text = "Applying '$name'..."
     try {
-        if (-not (Test-IsAdmin)) {
-            # Elevated apply runs hidden; we judge success by its exit code and
-            # show its log if it failed.
-            $logPath = Join-Path (Join-Path $ScriptRoot 'backups') ("apply-" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + ".log")
-            $entryPath = Join-Path $ScriptRoot 'simpl-themes.ps1'
-            $argList = @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden',
-                         '-File',('"' + $entryPath + '"'),
-                         '-ApplyTheme',('"' + $tempPath + '"'),
-                         '-LogPath',('"' + $logPath + '"'))
-            # Hand over the install folder we resolved (see -InstallDir). Trim a
-            # trailing '\' so it can't escape the closing quote.
-            $installDir = (Get-SimplPaths).InstallDir
-            if ($installDir) { $argList += @('-InstallDir',('"' + $installDir.TrimEnd('\') + '"')) }
-            if ($sw) { $argList += '-IncludeSimplWindows' }
-            if ($sp) { $argList += '-IncludeSimplPlus' }
-            $proc = Start-ElevatedPowerShell -Arguments $argList
-            $proc.WaitForExit()
-            if ($proc.ExitCode -ne 0) {
-                $detail = if (Test-Path -LiteralPath $logPath) {
-                    (Get-Content -LiteralPath $logPath -Tail 15) -join "`n"
-                } else { "(no log was written)" }
-                throw "Elevated apply exited with code $($proc.ExitCode).`n`nLog: $logPath`n`n$detail"
-            }
-        } else {
-            Invoke-ApplyTheme -Path $tempPath -Sw:$sw -Sp:$sp
+        # The apply always runs as a separate, hidden PowerShell process in
+        # headless apply mode, so every apply writes a log and reports through
+        # its exit code. If we're not admin this shows the UAC prompt; if we
+        # already are, it starts elevated without one.
+        $logPath = Join-Path (Join-Path $ScriptRoot 'backups') ("apply-" + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + ".log")
+        $entryPath = Join-Path $ScriptRoot 'simpl-themes.ps1'
+        $argList = @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden',
+                     '-File',('"' + $entryPath + '"'),
+                     '-ApplyTheme',('"' + $tempPath + '"'),
+                     '-LogPath',('"' + $logPath + '"'))
+        # Hand over the install folder we resolved (see -InstallDir). Trim a
+        # trailing '\' so it can't escape the closing quote.
+        $installDir = (Get-SimplPaths).InstallDir
+        if ($installDir) { $argList += @('-InstallDir',('"' + $installDir.TrimEnd('\') + '"')) }
+        if ($sw) { $argList += '-IncludeSimplWindows' }
+        if ($sp) { $argList += '-IncludeSimplPlus' }
+        $proc = Start-ElevatedPowerShell -Arguments $argList
+        $proc.WaitForExit()
+        if ($proc.ExitCode -ne 0) {
+            $detail = if (Test-Path -LiteralPath $logPath) {
+                (Get-Content -LiteralPath $logPath -Tail 15) -join "`n"
+            } else { "(no log was written)" }
+            throw "Apply exited with code $($proc.ExitCode).`n`nLog: $logPath`n`n$detail"
         }
+
+        # Live settings changed, so re-check which theme is active. Keep the
+        # theme being edited (and any unsaved edits) as they are.
+        if ($script:CurrentEntry) { Update-LiveState -PreferSelectId $script:CurrentEntry.Id -KeepEditor }
+        else                      { Update-LiveState }
         $ctl.StatusText.Text = "Applied '$name'. Open SIMPL Windows / SIMPL+ to see it."
     } catch {
         # Answering No at the UAC prompt surfaces as Win32 error 1223
@@ -1560,7 +1575,7 @@ function New-LiveEntry {
 
 # Recompute active/live state, rebuild the list, and select the right row.
 function Update-LiveState {
-    param([string]$PreferSelectId)
+    param([string]$PreferSelectId, [switch]$KeepEditor)
     $live   = Get-LiveColorSnapshot
     $active = Find-ActiveTheme -Live $live
 
@@ -1585,7 +1600,7 @@ function Update-LiveState {
         if     ($script:ActiveThemeId) { $sel = $script:ActiveThemeId }
         elseif ($script:LiveEntry)     { $sel = '__current__' }
     }
-    Refresh-ThemeList -SelectId $sel
+    Refresh-ThemeList -SelectId $sel -KeepEditor:$KeepEditor
 }
 
 function Invoke-CaptureCurrent {
