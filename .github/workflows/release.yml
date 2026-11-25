@@ -1,43 +1,84 @@
-# Builds a clean release zip and publishes a GitHub Release on every semver
-# tag push (v1.2.3). The tag must match the VERSION file.
-
-name: release
+# Pushing a tag such as v1.0.1 builds the release zip here rather than on a developer's PC,
+# attests where it came from, and creates a draft release to review before publishing.
+name: Release
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags: ['v*']
 
 permissions:
-  contents: write   # create the release and upload the zip
+  contents: read
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    # Write access only here, for the attestation and the draft release.
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - name: Check tag matches VERSION
+      - name: Check the tag matches the version
+        shell: pwsh
         run: |
-          want="v$(tr -d '[:space:]' < VERSION)"
-          if [ "$want" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION ($want)"
-            exit 1
-          fi
+          $version = (Get-Content VERSION -Raw).Trim()
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME doesn't match version $version in VERSION" }
 
-      # Archive exactly the tracked tree at the tag; export-ignore entries in
-      # .gitattributes keep CI/dev files out of the package.
-      - name: Build zip
+      - name: Test
+        shell: powershell
+        run: .\tests\Test-Repo.ps1
+
+      # git archive packages exactly the tracked files at the tag; export-ignore in
+      # .gitattributes keeps .github, tests and the git config files out.
+      - name: Package
+        id: package
+        shell: pwsh
         run: |
-          zip="simpl-themes-${GITHUB_REF_NAME}.zip"
-          git archive --format=zip --prefix="simpl-themes-${GITHUB_REF_NAME}/" -o "$zip" HEAD
-          echo "ZIP=$zip" >> "$GITHUB_ENV"
+          $name = "simpl-themes-$env:GITHUB_REF_NAME.zip"
+          git archive --format=zip --prefix="simpl-themes-$env:GITHUB_REF_NAME/" -o $name HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $zip = (Resolve-Path $name).Path
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+          "name=$name" >> $env:GITHUB_OUTPUT
+          "hash=$hash" >> $env:GITHUB_OUTPUT
 
-      - name: Publish release
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: ${{ steps.package.outputs.zip }}
+
+      - name: Create draft release
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          ZIP: ${{ steps.package.outputs.zip }}
+          NAME: ${{ steps.package.outputs.name }}
+          HASH: ${{ steps.package.outputs.hash }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$ZIP" \
-            --title "SIMPL Themes $GITHUB_REF_NAME" \
-            --notes "No-build Windows app (PowerShell 5.1 + WPF) for saving, previewing, and applying color/font themes for SIMPL Windows and SIMPL+.
+          $notes = @"
+          ## Install
 
-          Download \`$ZIP\` below, unzip, and run \`simpl-themes.cmd\`."
+          Download **$env:NAME** below, not "Source code". Extract it and run ``simpl-themes.cmd``. See the [README](https://github.com/status-controls-oss/simpl-themes#install) for setup.
+
+          ## Verify the download
+
+          SHA-256 of ``$env:NAME``:
+
+          ``````
+          $env:HASH
+          ``````
+
+          In PowerShell: ``(Get-FileHash .\$env:NAME).Hash``
+
+          This zip was built by GitHub Actions from this tag. To confirm that with the [GitHub CLI](https://cli.github.com/):
+
+          ``````
+          gh attestation verify $env:NAME --repo $env:GITHUB_REPOSITORY
+          ``````
+          "@
+          gh release create $env:GITHUB_REF_NAME $env:ZIP --draft --title "SIMPL Themes $env:GITHUB_REF_NAME" --notes $notes

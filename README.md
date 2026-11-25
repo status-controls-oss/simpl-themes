@@ -32,6 +32,8 @@ The status bar at the bottom shows where the tool detected your SIMPL install (`
 | Built-in themes (read-only) | `themes/builtin/*.json` |
 | Your saved themes | `themes/user/*.json` (gitignored) |
 | Pre-apply snapshots | `backups/pre-<theme>-<timestamp>/` (gitignored) |
+| Apply logs | `backups/apply-<timestamp>.log` (gitignored) |
+| Theme being applied | `%TEMP%\simpl-themes-apply-<guid>.json`, deleted once Apply finishes |
 | Per-user path override | `%APPDATA%\simpl-themes\config.json` |
 
 All numeric values in `smpwin.ini` and SIMPL+'s registry are stored as Windows `COLORREF` integers (`0x00BBGGRR`); SIMPL+ stores them as REG_SZ strings. The tool handles both.
@@ -71,15 +73,17 @@ When you click **Apply to SIMPL**:
 
 **Restart SIMPL Windows / SIMPL+ after Apply** — both editors load their settings at startup.
 
-## Contributing themes
+## Security and privacy
 
-Built-in themes live in `themes/builtin/`. To propose a new one:
+SIMPL Themes has no network code. It doesn't check for updates, send telemetry or contact any server. It only writes to the locations listed under [Where things live](#where-things-live).
 
-1. Build it in the GUI and save it. It lands in `themes/user/<id>.json`.
-2. Open a pull request that moves it to `themes/builtin/<id>.json`. Set `"builtin": true` and a descriptive `"author"`.
-3. Include a one-line description so the GUI's left panel reads well.
+Theme files are plain JSON and are only read as data: colors, swatch numbers and a font name. Only Apply needs admin rights, and it changes nothing but the `[Colors]` section of `smpwin.ini` and the SIMPL+ `EditorSettings` values, after backing both up. Saved themes record your Windows user name as `author`; edit it before sharing a theme if you'd rather not include it. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-If you've made a theme worth sharing but don't want to open a PR, post the JSON in an issue or paste it in your team's chat — anyone can drop a JSON file into `themes/user/` and it'll show up in the list immediately.
+## Sharing themes
+
+Built-in themes live in `themes/builtin/`. To suggest a new one, build it in the GUI, save it (it lands in `themes/user/<id>.json`), and post the JSON in an [issue](https://github.com/status-controls-oss/simpl-themes/issues) with a one-line description.
+
+You can also share a theme directly: anyone can drop a JSON file into `themes/user/`, or use **Import...**, and it shows up in the list immediately.
 
 ## Headless apply
 
@@ -96,6 +100,7 @@ simpl-themes/
   simpl-themes.ps1              ← entry point (GUI + headless apply)
   VERSION                       ← shown in window title
   LICENSE                       ← MIT
+  SECURITY.md                   ← how to report a vulnerability
   src/
     SimplBridge.ps1             ← path resolution, ini + registry I/O, COLORREF helpers
     ThemeStore.ps1              ← JSON schema, load/save, capture current, v1 -> v2 migration
@@ -104,6 +109,8 @@ simpl-themes/
     builtin/                    ← shipped themes (committed)
     user/                       ← your saved themes (gitignored)
   backups/                      ← pre-apply snapshots + apply logs (gitignored)
+  tests/Test-Repo.ps1           ← checks the scripts and built-in themes (CI; not in the release zip)
+  .github/                      ← CI, CodeQL, Scorecard and release workflows
 ```
 
 ## Compatibility
@@ -114,10 +121,18 @@ simpl-themes/
 
 ## Releases
 
-Bump `VERSION`, commit, then push a matching tag (`v1.2.3`). The GitHub Actions workflow in `.github/workflows/release.yml` builds the zip with `git archive` and publishes the Release. It fails if the tag doesn't match `VERSION`.
+Bump `VERSION`, commit, then push a matching tag (`v1.2.3`). The workflow in `.github/workflows/release.yml` checks the tag matches `VERSION`, builds the zip with `git archive`, attests where it was built, and creates a draft release with the zip's SHA-256 to review before publishing.
+
+## Feedback
+
+Bug reports, suggestions and themes are welcome as [issues](https://github.com/status-controls-oss/simpl-themes/issues). Pull requests aren't being accepted for now. To report a vulnerability, see [SECURITY.md](SECURITY.md) rather than opening an issue.
+
+## AI disclosure
+
+Most of this project's code and documentation was written by Claude, Anthropic's AI model, using Claude Code. A person at Status Controls directed the work, chose its design and tested it. Most commits carry a `Co-Authored-By: Claude` trailer to show this.
 
 ## License
 
-MIT — see `LICENSE`.
+[MIT](LICENSE)
 
 Not affiliated with or endorsed by Crestron Electronics, Inc. Crestron, SIMPL Windows and SIMPL+ are trademarks of their respective owner.
