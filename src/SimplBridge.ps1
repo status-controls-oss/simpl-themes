@@ -283,20 +283,18 @@ function Set-SmpwinColors {
 }
 
 # --- SIMPL+ ----------------------------------------------------------------
-# Color fields (DWORD COLORREF): Background, Text, ReservedWord,
-# Preprocessor, Comment, String, Functions
-# Font fields: FontName (string), FontSize (DWORD), FontBold (0|1),
-# FontItalic (0|1)
+# Color fields (COLORREF, stored as REG_SZ): Background, Text, ReservedWord,
+# Preprocessor, Comment, String, Functions. The same key also holds SIMPL+'s
+# font settings (FontName, FontSize, FontBold, FontItalic); this tool never
+# reads or writes those.
 
 $script:SplusColorKeys = @(
     'Background','Text','ReservedWord','Preprocessor','Comment','String','Functions'
 )
-$script:SplusFontKeys = @('FontName','FontSize','FontBold','FontItalic')
 
 function Get-SplusEditorSettings {
     $out = [pscustomobject]@{
         Colors = [ordered]@{}
-        Font   = [ordered]@{}
         Available = $false
     }
     if (-not (Test-Path $script:SplusRegPath)) { return $out }
@@ -307,16 +305,12 @@ function Get-SplusEditorSettings {
             $out.Colors[$k] = ConvertFrom-ColorRef ([int]$props.$k)
         }
     }
-    foreach ($k in $script:SplusFontKeys) {
-        if ($null -ne $props.$k) { $out.Font[$k] = $props.$k }
-    }
     return $out
 }
 
 function Set-SplusEditorSettings {
     param(
-        [hashtable]$Colors,   # key -> @{R;G;B}
-        [hashtable]$Font      # FontName/FontSize/FontBold/FontItalic
+        [hashtable]$Colors    # key -> @{R;G;B}
     )
     if (-not (Test-IsAdmin)) {
         throw "Writing to HKLM requires Administrator. Run elevated, or use the GUI's Apply button (it prompts for UAC)."
@@ -325,7 +319,7 @@ function Set-SplusEditorSettings {
         New-Item -Path $script:SplusRegPath -Force | Out-Null
     }
     # IMPORTANT: SIMPL+ stores ALL its EditorSettings values as REG_SZ (string),
-    # including the numeric COLORREFs and FontSize. If we write REG_DWORD,
+    # including the numeric COLORREFs. If we write REG_DWORD,
     # SIMPL+ silently fails to read the value, falls back to 0 (= black), and
     # eventually overwrites our REG_DWORDs with REG_SZ "0" on its next save.
     # So everything goes in as String. Set-ItemProperty doesn't change an
@@ -343,19 +337,6 @@ function Set-SplusEditorSettings {
             $c = $Colors[$k]
             $v = ConvertTo-ColorRef -R $c.R -G $c.G -B $c.B
             & $writeRegSz -Name $k -Value ([string]$v)
-        }
-    }
-    if ($Font) {
-        foreach ($k in $Font.Keys) {
-            $raw = $Font[$k]
-            $v = if ($k -eq 'FontName') {
-                [string]$raw
-            } elseif ($raw -is [bool]) {
-                if ($raw) { '1' } else { '0' }
-            } else {
-                [string]([int]$raw)
-            }
-            & $writeRegSz -Name $k -Value $v
         }
     }
 }

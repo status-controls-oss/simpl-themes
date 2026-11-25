@@ -15,7 +15,7 @@ Only the latest release gets fixes.
 ## What's in scope
 
 - Theme files that run code, or make the app read or write files outside the locations listed under [Where things live](README.md#where-things-live) in the README.
-- Apply changing anything other than the `[Colors]` section of `smpwin.ini` and the SIMPL+ `EditorSettings` registry values, or changing them to something the theme didn't ask for.
+- Apply changing anything other than the `[Colors]` section of `smpwin.ini` and the SIMPL+ `EditorSettings` color values, or changing them to something the theme didn't ask for.
 - Ways for a non-admin program to get its own code run by the elevated Apply, other than by editing the app's own files.
 
 Out of scope: anything that needs the attacker to already be able to edit the app's folder or scripts, run programs as you, or have admin rights, since they could then run what they like anyway. The app runs from wherever you extract it, so keep it in a folder only you can change.

@@ -81,16 +81,10 @@ function Invoke-ApplyTheme {
             $rgb = ConvertFrom-HexColor $p.Value
             $colors[$p.Name] = @{ R = $rgb.R; G = $rgb.G; B = $rgb.B }
         }
-        $font = @{}
-        if ($resolved.simplPlus.font) {
-            if ($null -ne $resolved.simplPlus.font.name)   { $font.FontName   = $resolved.simplPlus.font.name }
-            if ($null -ne $resolved.simplPlus.font.size)   { $font.FontSize   = [int]$resolved.simplPlus.font.size }
-            if ($null -ne $resolved.simplPlus.font.bold)   { $font.FontBold   = [int][bool]$resolved.simplPlus.font.bold }
-            if ($null -ne $resolved.simplPlus.font.italic) { $font.FontItalic = [int][bool]$resolved.simplPlus.font.italic }
-        }
-        if ($colors.Count -or $font.Count) {
-            Set-SplusEditorSettings -Colors $colors -Font $font
-            Write-ApplyStep "SIMPL+: wrote $($colors.Count) color(s) and $($font.Count) font value(s) to registry"
+        # Colors only: the SIMPL+ font is left as the user set it in SIMPL+.
+        if ($colors.Count) {
+            Set-SplusEditorSettings -Colors $colors
+            Write-ApplyStep "SIMPL+: wrote $($colors.Count) color(s) to registry"
         }
     }
 }
@@ -167,7 +161,7 @@ if ($PSCmdlet.ParameterSetName -eq 'Apply') {
             Write-ApplyLog "--- post-apply SIMPL+ EditorSettings ---"
             $key   = Get-Item -LiteralPath $splusKey
             $names = $key.GetValueNames()
-            foreach ($name in 'Background','Text','Comment','String','ReservedWord','Preprocessor','Functions','FontName','FontSize','FontBold','FontItalic') {
+            foreach ($name in 'Background','Text','Comment','String','ReservedWord','Preprocessor','Functions') {
                 if ($names -notcontains $name) { Write-ApplyLog ("  {0,-14} (not set)" -f $name); continue }
                 Write-ApplyLog ("  {0,-14} {1,-10} = {2}" -f $name, $key.GetValueKind($name), $key.GetValue($name))
             }
@@ -218,7 +212,7 @@ foreach ($name in 'AdminBanner','ElevateBtn','StatusText','PathsText','LocateBtn
                   'SwNoDriving','SwNoDrivingText','SwNoDestination','SwNoDestinationText',
                   'SwSwatchGrid','CustomSwatchSection','CustomSwatchGrid','AddCustomSwatchBtn',
                   'SplusPreview','SplusCode',
-                  'FontBtn','FontDisplay','RoleChipsPanel') {
+                  'RoleChipsPanel') {
     $ctl[$name] = $window.FindName($name)
 }
 
@@ -371,15 +365,9 @@ function Ensure-EditableTheme {
             if ($v -lt 0 -or $v -gt $maxIdx) { Set-Prop $Theme.simplPlus $k 0 }
         }
     }
-    if (-not $Theme.simplPlus.PSObject.Properties['font']) {
-        Set-Prop $Theme.simplPlus 'font' ([pscustomobject]@{ name=''; size=0; bold=$false; italic=$false })
-    }
-    foreach ($k in 'name','size','bold','italic') {
-        if (-not $Theme.simplPlus.font.PSObject.Properties[$k]) {
-            $default = if ($k -eq 'name') { '' } elseif ($k -eq 'size') { 0 } else { $false }
-            Set-Prop $Theme.simplPlus.font $k $default
-        }
-    }
+    # Themes don't carry a font (the app only manages colors). Drop one left in
+    # an older theme file so it isn't saved back.
+    $Theme.simplPlus.PSObject.Properties.Remove('font')
     Set-Prop $Theme 'schema' 2
     return $Theme
 }
@@ -397,34 +385,6 @@ function Pick-Color {
     }
     if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
         return (ConvertTo-HexColor -R $dlg.Color.R -G $dlg.Color.G -B $dlg.Color.B)
-    }
-    return $null
-}
-
-function Pick-Font {
-    param([string]$Name, [int]$Size, [bool]$Bold, [bool]$Italic)
-    $dlg = New-Object System.Windows.Forms.FontDialog
-    $dlg.ShowEffects = $false
-    $dlg.FontMustExist = $true
-    # SIMPL+'s own Editor Preferences only offers monospaced fonts, so list
-    # just those (also far fewer to load than every installed font).
-    $dlg.FixedPitchOnly = $true
-    $dlg.AllowVerticalFonts = $false
-    $style = [System.Drawing.FontStyle]::Regular
-    if ($Bold)   { $style = $style -bor [System.Drawing.FontStyle]::Bold }
-    if ($Italic) { $style = $style -bor [System.Drawing.FontStyle]::Italic }
-    try {
-        $faceName = if ($Name) { $Name } else { 'Consolas' }
-        $sizeVal  = if ($Size -gt 0) { [single]$Size } else { [single]10 }
-        $dlg.Font = New-Object System.Drawing.Font ($faceName, $sizeVal, $style)
-    } catch {}
-    if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-        return [pscustomobject]@{
-            name   = $dlg.Font.Name
-            size   = [int][Math]::Round($dlg.Font.Size)
-            bold   = [bool]$dlg.Font.Bold
-            italic = [bool]$dlg.Font.Italic
-        }
     }
     return $null
 }
@@ -715,32 +675,6 @@ function Pick-RoleSwatch {
     Update-Preview
 }
 
-function Edit-Font {
-    if (-not $script:CurrentTheme) { return }
-    if (-not (Ensure-WritableTheme)) { return }
-    $f = $script:CurrentTheme.simplPlus.font
-    # Windows' font dialog lists every installed font before it appears, which
-    # can take several seconds with hundreds installed. Say so, and draw the
-    # message before the dialog blocks the window.
-    $prevStatus = $ctl.StatusText.Text
-    $ctl.StatusText.Text = "Loading the font list - this can take a few seconds..."
-    $window.Cursor = [System.Windows.Input.Cursors]::Wait
-    $window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
-    try {
-        $picked = Pick-Font -Name $f.name -Size ([int]$f.size) -Bold ([bool]$f.bold) -Italic ([bool]$f.italic)
-    } finally {
-        $window.Cursor = $null
-        $ctl.StatusText.Text = $prevStatus
-    }
-    if (-not $picked) { return }
-    $f.name   = $picked.name
-    $f.size   = $picked.size
-    $f.bold   = $picked.bold
-    $f.italic = $picked.italic
-    Set-Dirty $true
-    Update-Preview
-}
-
 function Update-Preview {
     if (-not $script:CurrentTheme) { return }
     $Theme    = $script:CurrentTheme
@@ -831,32 +765,13 @@ function Update-Preview {
     $ctl.SwNoDestinationText.Foreground = New-Brush $sw.NoDestinationColor
 
     # ---- SIMPL+ preview ---------------------------------------------------
+    # The code sample's font is fixed in UI.xaml (Consolas); only colors vary.
     $spColors = $resolved.simplPlus.colors
-    $spFont   = $resolved.simplPlus.font
     $spBgIdx  = [int]$Theme.simplPlus.BackgroundIdx
 
     $ctl.SplusPreview.Background = New-Brush $spColors.Background
     $ctl.SplusPreview.ToolTip    = "SIMPL+ Background = swatch $spBgIdx ($($spColors.Background)). Click to pick a different swatch."
     $ctl.SplusCode.Foreground    = New-Brush $spColors.Text
-
-    $faceName = if ($spFont.name) { $spFont.name } else { 'Consolas' }
-    try { $ctl.SplusCode.FontFamily = [System.Windows.Media.FontFamily]::new($faceName) } catch {
-        $ctl.SplusCode.FontFamily = [System.Windows.Media.FontFamily]::new('Consolas')
-    }
-    if ([int]$spFont.size -gt 0) {
-        $ctl.SplusCode.FontSize = [int]$spFont.size + 2
-    } else {
-        $ctl.SplusCode.FontSize = 13
-    }
-    $ctl.SplusCode.FontWeight = if ($spFont.bold)   { 'Bold' }   else { 'Normal' }
-    $ctl.SplusCode.FontStyle  = if ($spFont.italic) { 'Italic' } else { 'Normal' }
-
-    $sizeLabel = if ([int]$spFont.size -gt 0) { "$([int]$spFont.size)pt" } else { '(default size)' }
-    $styleBits = @()
-    if ($spFont.bold)   { $styleBits += 'bold' }
-    if ($spFont.italic) { $styleBits += 'italic' }
-    $styleSuffix = if ($styleBits) { ' ' + ($styleBits -join ' ') } else { '' }
-    $ctl.FontDisplay.Text = "Font: $faceName, $sizeLabel$styleSuffix"
 
     $roleToHex = @{
         'T' = $spColors.Text;         'C' = $spColors.Comment
@@ -1282,7 +1197,6 @@ $ctl.DeleteBtn.Add_Click({
     $ctl.StatusText.Text = "Deleted."
 })
 
-$ctl.FontBtn.Add_Click({ Edit-Font })
 $ctl.AddCustomSwatchBtn.Add_Click({ Add-CustomSwatch })
 
 # --- Click-to-pick on preview elements -------------------------------------
@@ -1569,9 +1483,7 @@ function Get-LiveColorSnapshot {
     return [pscustomobject]@{ Sw = $sw; Sp = $sp }
 }
 
-# A theme is "active" when every live role color it defines matches. Font is
-# deliberately ignored: a theme's identity is its colors, and applying it would
-# bring the font along anyway.
+# A theme is "active" when every live role color it defines matches.
 function Test-ThemeMatchesLive {
     param($Theme, $Live)
     $resolved = Resolve-ThemeColors $Theme

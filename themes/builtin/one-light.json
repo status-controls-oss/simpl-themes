@@ -43,12 +43,6 @@
     "StringIdx": 8,
     "ReservedWordIdx": 11,
     "PreprocessorIdx": 10,
-    "FunctionsIdx": 7,
-    "font": {
-      "name": "Consolas",
-      "size": 11,
-      "bold": false,
-      "italic": false
-    }
+    "FunctionsIdx": 7
   }
 }

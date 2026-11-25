@@ -9,7 +9,7 @@
 #   "description": "...",
 #   "author": "Built-in" | "<user>",
 #   "builtin": true|false,
-#   "palette": ["#RRGGBB", ... exactly 16 entries ...],
+#   "palette": ["#RRGGBB", ... 16 core entries, plus up to 8 custom (24 max) ...],
 #   "simplWindows": {
 #     "BackgroundIdx": 0, "TextIdx": 5,
 #     "NoDrivingIdx": 8, "NoDestinationIdx": 10
@@ -17,10 +17,12 @@
 #   "simplPlus": {
 #     "BackgroundIdx": 0, "TextIdx": 5,
 #     "CommentIdx": 2, "StringIdx": 14, "ReservedWordIdx": 15,
-#     "PreprocessorIdx": 13, "FunctionsIdx": 8,
-#     "font": { "name": "Consolas", "size": 11, "bold": false, "italic": false }
+#     "PreprocessorIdx": 13, "FunctionsIdx": 8
 #   }
 # }
+#
+# Themes hold colors only. Older theme files may also have simplPlus.font;
+# it's ignored when applying and dropped when the theme is next saved.
 #
 # Roles store an INDEX into the shared palette. Editing a swatch updates
 # every role pointing at it. Custom colors are created by editing a swatch,
@@ -141,7 +143,6 @@ function Convert-LegacyTheme {
             $newSp['PreprocessorIdx']  = Find-OrInsertSwatch -Palette ([ref]$palette) -Hex $colors.Preprocessor
             $newSp['FunctionsIdx']     = Find-OrInsertSwatch -Palette ([ref]$palette) -Hex $colors.Functions
         }
-        if ($Theme.simplPlus.font) { $newSp['font'] = $Theme.simplPlus.font }
     }
 
     $out = [ordered]@{
@@ -217,7 +218,6 @@ function Resolve-ThemeColors {
                 Preprocessor = $p[[int]$Theme.simplPlus.PreprocessorIdx]
                 Functions    = $p[[int]$Theme.simplPlus.FunctionsIdx]
             }
-            font = $Theme.simplPlus.font
         }
     }
     return [pscustomobject]@{ simplWindows = $sw; simplPlus = $sp }
@@ -291,7 +291,7 @@ function New-ThemeFromCurrent {
         $theme.palette = $palette
     }
 
-    if ($splus.Available -and ($splus.Colors.Count -gt 0 -or $splus.Font.Count -gt 0)) {
+    if ($splus.Available -and $splus.Colors.Count -gt 0) {
         $spObj = [ordered]@{}
         $roleMap = @{
             BackgroundIdx   = 'Background';   TextIdx         = 'Text'
@@ -308,14 +308,6 @@ function New-ThemeFromCurrent {
             } else {
                 $spObj[$k] = 0
             }
-        }
-        if ($splus.Font.Count) {
-            $font = [ordered]@{}
-            if ($splus.Font.Contains('FontName'))   { $font.name = $splus.Font['FontName'] }
-            if ($splus.Font.Contains('FontSize'))   { $font.size = [int]$splus.Font['FontSize'] }
-            if ($splus.Font.Contains('FontBold'))   { $font.bold = [bool]([int]$splus.Font['FontBold']) }
-            if ($splus.Font.Contains('FontItalic')) { $font.italic = [bool]([int]$splus.Font['FontItalic']) }
-            $spObj.font = [pscustomobject]$font
         }
         $theme.simplPlus = [pscustomobject]$spObj
         $theme.palette = $palette

@@ -16,7 +16,8 @@ foreach ($f in Get-ChildItem -LiteralPath $root -Recurse -Filter '*.ps1' -File) 
 try { [void][xml](Get-Content -LiteralPath (Join-Path $root 'src\UI.xaml') -Raw) }
 catch { $failures.Add("UI.xaml: $($_.Exception.Message)") }
 
-# Built-in themes: schema 2, a 16-24 colour palette, every role index in range, a font.
+# Built-in themes: schema 2, a 16-24 colour palette, every role index in range,
+# and no font (themes are colors only).
 $roles = @{
     simplWindows = 'BackgroundIdx','TextIdx','NoDrivingIdx','NoDestinationIdx'
     simplPlus    = 'BackgroundIdx','TextIdx','CommentIdx','StringIdx','ReservedWordIdx','PreprocessorIdx','FunctionsIdx'
@@ -48,8 +49,7 @@ foreach ($f in $themes) {
             }
         }
     }
-    $font = $t.simplPlus.font
-    if (-not $font -or -not $font.name -or [int]$font.size -le 0) { $failures.Add("${n}: simplPlus.font needs a name and a size") }
+    if ($t.simplPlus.PSObject.Properties['font']) { $failures.Add("${n}: simplPlus.font is set, but themes hold colors only") }
 }
 
 if ($failures.Count) {

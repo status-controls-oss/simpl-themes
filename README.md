@@ -28,7 +28,7 @@ The status bar at the bottom shows where the tool detected your SIMPL install (`
 | What | Where |
 |---|---|
 | SIMPL Windows colors | `<install>\smpwin.ini` → `[Colors]` |
-| SIMPL+ colors / font | `HKLM:\Software\WOW6432Node\Crestron Electronics Inc.\SIMPL+\EditorSettings` |
+| SIMPL+ colors | `HKLM:\Software\WOW6432Node\Crestron Electronics Inc.\SIMPL+\EditorSettings` |
 | Built-in themes (read-only) | `themes/builtin/*.json` |
 | Your saved themes | `themes/user/*.json` (gitignored) |
 | Pre-apply snapshots | `backups/pre-<theme>-<timestamp>/` (gitignored) |
@@ -50,10 +50,11 @@ A theme is a JSON file with a **shared 16-swatch palette** and **role indices** 
   "palette": ["#002B36", "#073642", "#586E75", ...],
   "simplWindows": { "BackgroundIdx": 0, "TextIdx": 5, "NoDrivingIdx": 8, "NoDestinationIdx": 10 },
   "simplPlus":    { "BackgroundIdx": 0, "TextIdx": 5, "CommentIdx": 2, "StringIdx": 14,
-                    "ReservedWordIdx": 15, "PreprocessorIdx": 13, "FunctionsIdx": 8,
-                    "font": { "name": "Consolas", "size": 11, "bold": false, "italic": false } }
+                    "ReservedWordIdx": 15, "PreprocessorIdx": 13, "FunctionsIdx": 8 }
 }
 ```
+
+Themes hold colors only. The SIMPL+ editor font is left as you set it in SIMPL+'s own Editor Preferences; Apply never changes it.
 
 In the editor:
 - **Click a swatch** to change its color (standard Windows color picker). Every role pointing at that swatch updates live.
@@ -68,7 +69,7 @@ When you click **Apply to SIMPL**:
 2. If non-admin, UAC prompts for elevation.
 3. The elevated apply takes a **snapshot of your current settings** into `backups/pre-<theme>-<timestamp>/` (both `smpwin.ini` and a `.reg` export of the SIMPL+ key) so you can always roll back.
 4. SIMPL Windows `[Colors]` is rewritten in place (other sections like MRU, window placement, compiler flags are preserved).
-5. SIMPL+ EditorSettings registry values are removed and recreated as REG_SZ with the resolved hex values.
+5. SIMPL+'s seven EditorSettings color values are removed and recreated as REG_SZ `COLORREF` strings. Its font values aren't touched.
 6. An apply log lands in `backups/apply-<timestamp>.log` with the resolved values and the post-apply registry state.
 
 **Close SIMPL Windows and SIMPL+ before applying.** Both load their settings at startup and save their own copy when they exit, which would undo the theme. If either is open, Apply asks you to close it first, and the headless apply refuses to run. Open them again afterwards to see the theme.
@@ -77,7 +78,7 @@ When you click **Apply to SIMPL**:
 
 SIMPL Themes has no network code. It doesn't check for updates, send telemetry or contact any server. It only writes to the locations listed under [Where things live](#where-things-live).
 
-Theme files are plain JSON and are only read as data: colors, swatch numbers and a font name. Only Apply needs admin rights, and it changes nothing but the `[Colors]` section of `smpwin.ini` and the SIMPL+ `EditorSettings` values, after backing both up. Saved themes record your Windows user name as `author`; edit it before sharing a theme if you'd rather not include it. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Theme files are plain JSON and are only read as data: colors and swatch numbers. Only Apply needs admin rights, and it changes nothing but the `[Colors]` section of `smpwin.ini` and the SIMPL+ `EditorSettings` color values, after backing both up. Saved themes record your Windows user name as `author`; edit it before sharing a theme if you'd rather not include it. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Sharing themes
 
