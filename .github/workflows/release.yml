@@ -48,6 +48,7 @@ jobs:
           "hash=$hash" >> $env:GITHUB_OUTPUT
 
       - name: Attest build provenance
+        id: attest
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: ${{ steps.package.outputs.zip }}
@@ -59,7 +60,12 @@ jobs:
           ZIP: ${{ steps.package.outputs.zip }}
           NAME: ${{ steps.package.outputs.name }}
           HASH: ${{ steps.package.outputs.hash }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
+          # The attestation also goes on the release as a file, so people can
+          # verify against it and Scorecard's Signed-Releases check finds it.
+          $sig = "$env:ZIP.sigstore.json"
+          Copy-Item -LiteralPath $env:BUNDLE -Destination $sig
           $notes = @"
           ## Install
 
@@ -80,5 +86,11 @@ jobs:
           ``````
           gh attestation verify $env:NAME --repo $env:GITHUB_REPOSITORY
           ``````
+
+          Or against the attestation file attached to this release, **$env:NAME.sigstore.json**:
+
+          ``````
+          gh attestation verify $env:NAME --repo $env:GITHUB_REPOSITORY --bundle $env:NAME.sigstore.json
+          ``````
           "@
-          gh release create $env:GITHUB_REF_NAME $env:ZIP --draft --title "SIMPL Themes $env:GITHUB_REF_NAME" --notes $notes
+          gh release create $env:GITHUB_REF_NAME $env:ZIP $sig --draft --title "SIMPL Themes $env:GITHUB_REF_NAME" --notes $notes
