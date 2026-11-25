@@ -81,9 +81,9 @@ Theme files are plain JSON and are only read as data: colors, swatch numbers and
 
 ## Sharing themes
 
-Built-in themes live in `themes/builtin/`. To suggest a new one, build it in the GUI, save it (it lands in `themes/user/<id>.json`), and post the JSON in an [issue](https://github.com/status-controls-oss/simpl-themes/issues) with a one-line description.
+Themes are plain JSON files, so you share them directly. **Export selected...** saves the current theme to a file. To add a theme someone sent you, use **Import...**, or drop the file into `themes/user/`. It shows up in the list immediately.
 
-You can also share a theme directly: anyone can drop a JSON file into `themes/user/`, or use **Import...**, and it shows up in the list immediately.
+New themes aren't being added to the built-in set, so keep your own in `themes/user/`.
 
 ## Headless apply
 
@@ -125,7 +125,7 @@ Bump `VERSION`, commit, then push a matching tag (`v1.2.3`). The workflow in `.g
 
 ## Feedback
 
-Bug reports, suggestions and themes are welcome as [issues](https://github.com/status-controls-oss/simpl-themes/issues). Pull requests aren't being accepted for now. To report a vulnerability, see [SECURITY.md](SECURITY.md) rather than opening an issue.
+Bug reports and suggestions are welcome as [issues](https://github.com/status-controls-oss/simpl-themes/issues). Pull requests aren't being accepted for now. To report a vulnerability, see [SECURITY.md](SECURITY.md) rather than opening an issue.
 
 ## AI disclosure
 
