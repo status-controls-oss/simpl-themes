@@ -71,7 +71,7 @@ When you click **Apply to SIMPL**:
 5. SIMPL+ EditorSettings registry values are removed and recreated as REG_SZ with the resolved hex values.
 6. An apply log lands in `backups/apply-<timestamp>.log` with the resolved values and the post-apply registry state.
 
-**Restart SIMPL Windows / SIMPL+ after Apply** — both editors load their settings at startup.
+**Close SIMPL Windows and SIMPL+ before applying.** Both load their settings at startup and save their own copy when they exit, which would undo the theme. If either is open, Apply asks you to close it first, and the headless apply refuses to run. Open them again afterwards to see the theme.
 
 ## Security and privacy
 

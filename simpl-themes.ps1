@@ -121,6 +121,12 @@ if ($PSCmdlet.ParameterSetName -eq 'Apply') {
         exit 1
     }
 
+    $running = Get-RunningSimplEditors
+    if ($running.Count) {
+        Write-ApplyLog "ABORT: close $($running -join ' and ') first. They save their own settings when they exit, which would undo the theme."
+        exit 1
+    }
+
     try {
         if ($InstallDir) { [void](Get-SimplPaths -InstallDir $InstallDir) }
         $paths = Get-SimplPaths
@@ -1270,8 +1276,49 @@ $ctl.SplusPreview.Add_MouseLeftButtonDown({
 })
 
 # --- Apply / Capture / Import / Export / Folder / Backup -------------------
+# Starts powershell.exe elevated with a hidden window and returns the process.
+# Uses Process.Start rather than Start-Process because in PowerShell 5.1
+# Start-Process drops the Win32 error, which Test-UacCancelled needs.
+function Start-ElevatedPowerShell {
+    param([string[]]$Arguments)   # each already quoted where needed
+    $psi = New-Object System.Diagnostics.ProcessStartInfo 'powershell.exe'
+    $psi.Arguments       = $Arguments -join ' '
+    $psi.Verb            = 'runas'
+    $psi.UseShellExecute = $true
+    $psi.WindowStyle     = [System.Diagnostics.ProcessWindowStyle]::Hidden
+    return [System.Diagnostics.Process]::Start($psi)
+}
+
+# True when an error record means the user answered No at the UAC prompt
+# (Win32 ERROR_CANCELLED, 1223): a choice, not a failure.
+function Test-UacCancelled {
+    param($ErrorRecord)
+    for ($x = $ErrorRecord.Exception; $x; $x = $x.InnerException) {
+        if ($x -is [System.ComponentModel.Win32Exception] -and $x.NativeErrorCode -eq 1223) { return $true }
+    }
+    return $false
+}
+
+# Returns $true once neither editor is running. While one is, asks the user to
+# close it: OK checks again, Cancel gives up.
+function Confirm-EditorsClosed {
+    while ($true) {
+        $running = Get-RunningSimplEditors
+        if (-not $running.Count) { return $true }
+        $list = $running -join ' and '
+        $r = [System.Windows.MessageBox]::Show(
+            "Close $list before applying.`n`n$list saves its own settings when it exits, which would undo the theme.`n`nClose it, then click OK to apply. Save any work first.",
+            "Close SIMPL first", 'OKCancel', 'Warning')
+        if ($r -ne [System.Windows.MessageBoxResult]::OK) { return $false }
+    }
+}
+
 $ctl.ApplyBtn.Add_Click({
     if (-not $script:CurrentTheme) { return }
+    if (-not (Confirm-EditorsClosed)) {
+        $ctl.StatusText.Text = "Apply cancelled - close SIMPL Windows and SIMPL+ first."
+        return
+    }
     # Always apply the in-memory working copy, so unsaved edits are respected.
     $tempPath = Join-Path $env:TEMP ("simpl-themes-apply-" + [Guid]::NewGuid().ToString('N') + ".json")
     Save-Theme -Theme $script:CurrentTheme -Path $tempPath
@@ -1295,7 +1342,8 @@ $ctl.ApplyBtn.Add_Click({
             if ($installDir) { $argList += @('-InstallDir',('"' + $installDir.TrimEnd('\') + '"')) }
             if ($sw) { $argList += '-IncludeSimplWindows' }
             if ($sp) { $argList += '-IncludeSimplPlus' }
-            $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList $argList -Verb RunAs -WindowStyle Hidden -Wait -PassThru
+            $proc = Start-ElevatedPowerShell -Arguments $argList
+            $proc.WaitForExit()
             if ($proc.ExitCode -ne 0) {
                 $detail = if (Test-Path -LiteralPath $logPath) {
                     (Get-Content -LiteralPath $logPath -Tail 15) -join "`n"
@@ -1305,10 +1353,16 @@ $ctl.ApplyBtn.Add_Click({
         } else {
             Invoke-ApplyTheme -Path $tempPath -Sw:$sw -Sp:$sp
         }
-        $ctl.StatusText.Text = "Applied '$name'. Restart SIMPL Windows / SIMPL+ to see changes."
+        $ctl.StatusText.Text = "Applied '$name'. Open SIMPL Windows / SIMPL+ to see it."
     } catch {
-        $ctl.StatusText.Text = "Apply failed: $($_.Exception.Message)"
-        [System.Windows.MessageBox]::Show($_.Exception.Message,"Apply failed",'OK','Error') | Out-Null
+        # Answering No at the UAC prompt surfaces as Win32 error 1223
+        # (ERROR_CANCELLED). That's a choice, not a failure, so no error dialog.
+        if (Test-UacCancelled $_) {
+            $ctl.StatusText.Text = "Apply cancelled - nothing was changed."
+        } else {
+            $ctl.StatusText.Text = "Apply failed: $($_.Exception.Message)"
+            [System.Windows.MessageBox]::Show($_.Exception.Message,"Apply failed",'OK','Error') | Out-Null
+        }
     } finally {
         Remove-Item -LiteralPath $tempPath -ErrorAction SilentlyContinue
     }
@@ -1388,10 +1442,13 @@ $ctl.LocateBtn.Add_Click({
 
 $ctl.ElevateBtn.Add_Click({
     $entryPath = Join-Path $ScriptRoot 'simpl-themes.ps1'
-    # Hidden console; the GUI's own startup also hides it if a window appears.
-    Start-Process -FilePath 'powershell.exe' `
-                  -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',('"' + $entryPath + '"')) `
-                  -Verb RunAs -WindowStyle Hidden
+    try {
+        # Hidden console; the GUI's own startup also hides it if a window appears.
+        [void](Start-ElevatedPowerShell -Arguments @('-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File',('"' + $entryPath + '"')))
+    } catch {
+        if (Test-UacCancelled $_) { $ctl.StatusText.Text = "Still read-only - the administrator prompt was declined."; return }
+        throw
+    }
     $window.Close()
 })
 

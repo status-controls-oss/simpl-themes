@@ -150,6 +150,24 @@ function ConvertFrom-HexColor {
     }
 }
 
+# --- Running editors -------------------------------------------------------
+# SIMPL Windows and SIMPL+ load their colors at startup and write their own
+# copy back when they exit, so applying while either is open gets undone.
+# SPlusCC.exe (the compiler) holds no editor settings, so it isn't listed.
+$script:SimplEditorProcesses = [ordered]@{
+    'smpwin'      = 'SIMPL Windows'
+    'S3_SPls'     = 'SIMPL+'
+    'S3_SPls.orig' = 'SIMPL+'
+}
+
+# Returns the display names of any running editors, e.g. @('SIMPL Windows').
+function Get-RunningSimplEditors {
+    $names = foreach ($p in $script:SimplEditorProcesses.Keys) {
+        if (Get-Process -Name $p -ErrorAction SilentlyContinue) { $script:SimplEditorProcesses[$p] }
+    }
+    return @($names | Select-Object -Unique)
+}
+
 # --- Admin detection -------------------------------------------------------
 function Test-IsAdmin {
     $id = [System.Security.Principal.WindowsIdentity]::GetCurrent()
