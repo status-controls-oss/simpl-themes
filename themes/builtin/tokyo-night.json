@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "tokyo-night",
+  "name": "Tokyo Night",
+  "description": "folke's Tokyo Night - clean dark theme with vibrant blue and purple accents.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Tokyo Night",
+  "preview": [
+    0,
+    11,
+    13,
+    8
+  ],
+  "palette": [
+    "#1A1B26",
+    "#16161E",
+    "#565F89",
+    "#C0CAF5",
+    "#A9B1D6",
+    "#F7768E",
+    "#FF9E64",
+    "#E0AF68",
+    "#9ECE6A",
+    "#73DACA",
+    "#2AC3DE",
+    "#7AA2F7",
+    "#7DCFFF",
+    "#BB9AF7",
+    "#FF7A93",
+    "#DB4B4B"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 6,
+    "NoDestinationIdx": 5
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 8,
+    "ReservedWordIdx": 13,
+    "PreprocessorIdx": 11,
+    "FunctionsIdx": 7,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Per-machine state - never commit
+backups/
+themes/user/*.json
+!themes/user/.gitkeep
+
+# Apply-time logs and ad-hoc snapshots
+*.log
+
+# Agent / session state
+.claude/
+
+# Build output
+dist/
+
+# Windows / editor noise
+Thumbs.db
+desktop.ini
+.vs/
+.idea/
+*.suo
+*.swp
+*~

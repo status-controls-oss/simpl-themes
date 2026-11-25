@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "one-dark",
+  "name": "One Dark",
+  "description": "Atom's One Dark - muted dark palette with soft syntax accents.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "One",
+  "preview": [
+    0,
+    4,
+    5,
+    8
+  ],
+  "palette": [
+    "#282C34",
+    "#21252B",
+    "#5C6370",
+    "#ABB2BF",
+    "#E06C75",
+    "#98C379",
+    "#E5C07B",
+    "#61AFEF",
+    "#C678DD",
+    "#56B6C2",
+    "#D19A66",
+    "#BE5046",
+    "#3E4451",
+    "#DCDFE4",
+    "#000000",
+    "#FFFFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 6,
+    "NoDestinationIdx": 4
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 5,
+    "ReservedWordIdx": 8,
+    "PreprocessorIdx": 7,
+    "FunctionsIdx": 7,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "gruvbox-light",
+  "name": "Gruvbox Light",
+  "description": "Pavel Pertsev's Gruvbox - light medium.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Gruvbox",
+  "preview": [
+    0,
+    11,
+    9,
+    10
+  ],
+  "palette": [
+    "#FBF1C7",
+    "#EBDBB2",
+    "#D5C4A1",
+    "#BDAE93",
+    "#665C54",
+    "#504945",
+    "#3C3836",
+    "#282828",
+    "#928374",
+    "#CC241D",
+    "#79740E",
+    "#B57614",
+    "#076678",
+    "#8F3F71",
+    "#427B58",
+    "#D65D0E"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 6,
+    "NoDrivingIdx": 11,
+    "NoDestinationIdx": 9
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 6,
+    "CommentIdx": 8,
+    "StringIdx": 10,
+    "ReservedWordIdx": 9,
+    "PreprocessorIdx": 12,
+    "FunctionsIdx": 11,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

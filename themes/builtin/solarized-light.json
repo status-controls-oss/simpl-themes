@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "solarized-light",
+  "name": "Solarized Light",
+  "description": "Ethan Schoonover's Solarized - light variant.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Solarized",
+  "preview": [
+    0,
+    8,
+    14,
+    11
+  ],
+  "palette": [
+    "#FDF6E3",
+    "#EEE8D5",
+    "#93A1A1",
+    "#839496",
+    "#657B83",
+    "#586E75",
+    "#073642",
+    "#002B36",
+    "#B58900",
+    "#CB4B16",
+    "#DC322F",
+    "#D33682",
+    "#6C71C4",
+    "#268BD2",
+    "#2AA198",
+    "#859900"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 5,
+    "NoDrivingIdx": 8,
+    "NoDestinationIdx": 10
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 5,
+    "CommentIdx": 2,
+    "StringIdx": 14,
+    "ReservedWordIdx": 15,
+    "PreprocessorIdx": 13,
+    "FunctionsIdx": 8,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

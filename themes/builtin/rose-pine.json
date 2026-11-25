@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "rose-pine",
+  "name": "Rose Pine",
+  "description": "Rose Pine's main variant - a soho-vibes dark palette with warm muted accents.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Rose Pine",
+  "preview": [
+    0,
+    5,
+    6,
+    10
+  ],
+  "palette": [
+    "#191724",
+    "#1F1D2E",
+    "#6E6A86",
+    "#E0DEF4",
+    "#908CAA",
+    "#EB6F92",
+    "#F6C177",
+    "#EBBCBA",
+    "#31748F",
+    "#9CCFD8",
+    "#C4A7E7",
+    "#21202E",
+    "#26233A",
+    "#524F67",
+    "#BFB5DD",
+    "#FAF4ED"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 6,
+    "NoDestinationIdx": 5
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 9,
+    "ReservedWordIdx": 10,
+    "PreprocessorIdx": 8,
+    "FunctionsIdx": 6,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

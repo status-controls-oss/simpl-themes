@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "catppuccin-latte",
+  "name": "Catppuccin Latte",
+  "description": "Catppuccin's warm light variant. Pastel accents over a soft cream base.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Catppuccin",
+  "preview": [
+    0,
+    6,
+    14,
+    10
+  ],
+  "palette": [
+    "#EFF1F5",
+    "#E6E9EF",
+    "#ACB0BE",
+    "#4C4F69",
+    "#5C5F77",
+    "#7287FD",
+    "#8839EF",
+    "#D20F39",
+    "#FE640B",
+    "#DF8E1D",
+    "#40A02B",
+    "#179299",
+    "#04A5E5",
+    "#1E66F5",
+    "#EA76CB",
+    "#DC8A78"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 8,
+    "NoDestinationIdx": 7
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 10,
+    "ReservedWordIdx": 6,
+    "PreprocessorIdx": 13,
+    "FunctionsIdx": 9,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

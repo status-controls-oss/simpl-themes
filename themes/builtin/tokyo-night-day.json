@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "tokyo-night-day",
+  "name": "Tokyo Night Day",
+  "description": "Tokyo Night's official light variant - cool blue-tinted whites.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Tokyo Night",
+  "preview": [
+    0,
+    4,
+    9,
+    5
+  ],
+  "palette": [
+    "#E1E2E7",
+    "#D0D5E1",
+    "#848CB5",
+    "#3760BF",
+    "#2E7DE9",
+    "#587539",
+    "#8C6C3E",
+    "#B15C00",
+    "#F52A65",
+    "#9854F1",
+    "#007197",
+    "#5A4A78",
+    "#166775",
+    "#C45C00",
+    "#BC3D58",
+    "#FFFFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 7,
+    "NoDestinationIdx": 8
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 5,
+    "ReservedWordIdx": 9,
+    "PreprocessorIdx": 4,
+    "FunctionsIdx": 6,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

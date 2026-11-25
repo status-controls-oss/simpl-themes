@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "one-light",
+  "name": "One Light",
+  "description": "Atom's One Light - the official companion to One Dark. Muted accents on near-white.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "One",
+  "preview": [
+    0,
+    5,
+    8,
+    10
+  ],
+  "palette": [
+    "#FAFAFA",
+    "#F0F0F1",
+    "#A0A1A7",
+    "#383A42",
+    "#202227",
+    "#E45649",
+    "#D75F00",
+    "#C18401",
+    "#50A14F",
+    "#0184BC",
+    "#4078F2",
+    "#A626A4",
+    "#CA1243",
+    "#E5C07B",
+    "#696C77",
+    "#FFFFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 7,
+    "NoDestinationIdx": 5
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 8,
+    "ReservedWordIdx": 11,
+    "PreprocessorIdx": 10,
+    "FunctionsIdx": 7,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

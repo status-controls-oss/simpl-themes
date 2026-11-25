@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "tomorrow-night",
+  "name": "Tomorrow Night",
+  "description": "Chris Kempson's Tomorrow Night - the ancestor of Base16 and countless modern themes.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Tomorrow",
+  "preview": [
+    0,
+    5,
+    7,
+    8
+  ],
+  "palette": [
+    "#1D1F21",
+    "#282A2E",
+    "#969896",
+    "#C5C8C6",
+    "#373B41",
+    "#CC6666",
+    "#DE935F",
+    "#F0C674",
+    "#B5BD68",
+    "#8ABEB7",
+    "#81A2BE",
+    "#B294BB",
+    "#A54242",
+    "#705050",
+    "#B7BD75",
+    "#FFFFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 6,
+    "NoDestinationIdx": 5
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 8,
+    "ReservedWordIdx": 11,
+    "PreprocessorIdx": 10,
+    "FunctionsIdx": 7,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

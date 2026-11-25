@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "crestron-default",
+  "name": "Crestron Default",
+  "description": "Stock SIMPL Windows and SIMPL+ defaults (white background, black text).",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Crestron",
+  "preview": [
+    0,
+    4,
+    3,
+    2
+  ],
+  "palette": [
+    "#FFFFFF",
+    "#000000",
+    "#008000",
+    "#A31515",
+    "#0000FF",
+    "#2B91AF",
+    "#808080",
+    "#0088AA",
+    "#800000",
+    "#808000",
+    "#000080",
+    "#800080",
+    "#C0C0C0",
+    "#FF0000",
+    "#FFFF00",
+    "#00FFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 1,
+    "NoDrivingIdx": 7,
+    "NoDestinationIdx": 7
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 1,
+    "CommentIdx": 2,
+    "StringIdx": 3,
+    "ReservedWordIdx": 4,
+    "PreprocessorIdx": 6,
+    "FunctionsIdx": 5,
+    "font": {
+      "name": "Consolas",
+      "size": 10,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

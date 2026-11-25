@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "ayu-mirage",
+  "name": "Ayu Mirage",
+  "description": "Ayu's medium-contrast dark theme - balanced for long sessions without going pitch black.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Ayu",
+  "preview": [
+    0,
+    5,
+    7,
+    9
+  ],
+  "palette": [
+    "#242936",
+    "#1F2430",
+    "#5C6773",
+    "#CCCAC2",
+    "#707A8C",
+    "#FFAD66",
+    "#F28779",
+    "#BAE67E",
+    "#FFCC66",
+    "#5CCFE6",
+    "#95E6CB",
+    "#D4BFFF",
+    "#7FD962",
+    "#FFA759",
+    "#FF6666",
+    "#FFFFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 5,
+    "NoDestinationIdx": 6
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 7,
+    "ReservedWordIdx": 11,
+    "PreprocessorIdx": 9,
+    "FunctionsIdx": 8,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

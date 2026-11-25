@@ -1,0 +1,232 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SIMPL Themes" Height="780" Width="1180"
+        WindowStartupLocation="CenterScreen"
+        Background="#1F1F23" Foreground="#E6E6E6"
+        FontFamily="Segoe UI" FontSize="13">
+  <Window.Resources>
+    <!-- Single Button template that uses a translucent overlay for hover/press,
+         so the underlying Background color (whatever it is) stays correct.
+         Foreground only changes for the disabled state. -->
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#2D2D33"/>
+      <Setter Property="Foreground" Value="#E6E6E6"/>
+      <Setter Property="BorderBrush" Value="#3F3F46"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="bd" CornerRadius="3"
+                      Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}"/>
+              <Border x:Name="overlay" CornerRadius="3" Background="Transparent"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Margin="{TemplateBinding Padding}"
+                                TextBlock.Foreground="{TemplateBinding Foreground}"
+                                TextBlock.FontWeight="{TemplateBinding FontWeight}"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="overlay" Property="Background" Value="#22FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="overlay" Property="Background" Value="#44000000"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="bd"      Property="Background"  Value="#1F1F23"/>
+                <Setter TargetName="bd"      Property="BorderBrush" Value="#2D2D33"/>
+                <Setter Property="Foreground" Value="#52525B"/>
+                <Setter Property="Cursor"     Value="Arrow"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ListBox">
+      <Setter Property="Background" Value="#16161A"/>
+      <Setter Property="Foreground" Value="#E6E6E6"/>
+      <Setter Property="BorderBrush" Value="#2D2D33"/>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="10,8"/>
+    </Style>
+    <Style x:Key="HeaderText" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#9CA3AF"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+  </Window.Resources>
+
+  <DockPanel LastChildFill="True">
+
+    <Border DockPanel.Dock="Top" Background="#7C2D12" Padding="10,8"
+            x:Name="AdminBanner" Visibility="Collapsed">
+      <DockPanel LastChildFill="True">
+        <Button x:Name="ElevateBtn" DockPanel.Dock="Right" Content="Run as Administrator"
+                Background="#FED7AA" Foreground="#1F1F23" FontWeight="SemiBold"/>
+        <TextBlock VerticalAlignment="Center" Foreground="#FFEDD5">
+          Read-only - applying SIMPL+ themes writes to HKLM and needs Administrator.
+        </TextBlock>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Background="#1E3A8A" Padding="10,8"
+            x:Name="NudgeBanner" Visibility="Collapsed">
+      <DockPanel LastChildFill="True">
+        <Button x:Name="NudgeSaveBtn" DockPanel.Dock="Right" Content="Save current as new theme..."
+                Background="#BFDBFE" Foreground="#1F1F23" FontWeight="SemiBold"/>
+        <TextBlock VerticalAlignment="Center" Foreground="#DBEAFE" TextWrapping="Wrap">
+          Your current SIMPL settings don't match any saved theme. Save them as a new theme to keep them.
+        </TextBlock>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="#16161A" Padding="10,8"
+            BorderBrush="#2D2D33" BorderThickness="0,1,0,0">
+      <DockPanel LastChildFill="True">
+        <Button x:Name="LocateBtn" DockPanel.Dock="Right" Content="Locate SIMPL..."
+                Padding="8,3" FontSize="11"/>
+        <TextBlock x:Name="PathsText" DockPanel.Dock="Right" VerticalAlignment="Center"
+                   Foreground="#9CA3AF" FontSize="11" Margin="0,0,10,0"/>
+        <TextBlock x:Name="StatusText" VerticalAlignment="Center"
+                   Foreground="#9CA3AF" Text="Ready."/>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="#1F1F23" Padding="10,10"
+            BorderBrush="#2D2D33" BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal">
+        <Button x:Name="ApplyBtn"   Content="Apply to SIMPL"
+                Background="#1D4ED8" Foreground="White"
+                FontWeight="SemiBold" Padding="14,6"/>
+        <Button x:Name="CaptureBtn" Content="Save current as new theme..."/>
+        <Button x:Name="ImportBtn"  Content="Import..."/>
+        <Button x:Name="ExportBtn"  Content="Export selected..."/>
+        <Button x:Name="OpenFolderBtn" Content="Open themes folder"/>
+        <Button x:Name="BackupBtn"  Content="Backup current"/>
+      </StackPanel>
+    </Border>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="280"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0" Background="#16161A" Padding="10"
+              BorderBrush="#2D2D33" BorderThickness="0,0,1,0">
+        <DockPanel LastChildFill="True">
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource HeaderText}" Text="Themes"/>
+          <TextBlock DockPanel.Dock="Bottom" x:Name="ThemeMetaText"
+                     TextWrapping="Wrap" Foreground="#9CA3AF" Margin="0,8,0,0" FontSize="11"/>
+          <ListBox x:Name="ThemeList"/>
+        </DockPanel>
+      </Border>
+
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="14">
+        <StackPanel>
+
+          <Border Background="#16161A" CornerRadius="4" Padding="10" Margin="0,0,0,14"
+                  BorderBrush="#2D2D33" BorderThickness="1">
+            <DockPanel LastChildFill="True">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="SaveBtn"      Content="Save"/>
+                <Button x:Name="SaveAsBtn"    Content="Save As..."/>
+                <Button x:Name="RevertBtn"    Content="Revert"/>
+                <Button x:Name="DeleteBtn"    Content="Delete"
+                        Background="#7F1D1D" Foreground="#FECACA"/>
+              </StackPanel>
+              <StackPanel Orientation="Vertical">
+                <TextBlock x:Name="EditingTitle" Text="(no selection)"
+                           FontSize="16" FontWeight="SemiBold"/>
+                <TextBlock x:Name="EditingHint" Foreground="#9CA3AF" FontSize="11"
+                           Margin="0,2,0,0"
+                           Text="Click a swatch to change its color. Click a preview element to assign it to a different swatch."/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource HeaderText}" Text="Palette - click a swatch to change its color. User themes can add up to 8 customs."/>
+          <Border BorderBrush="#2D2D33" BorderThickness="1" CornerRadius="4"
+                  Background="#16161A" Padding="8" Margin="0,0,0,18">
+            <StackPanel>
+              <UniformGrid x:Name="SwSwatchGrid" Rows="2" Columns="8"/>
+              <Border x:Name="CustomSwatchSection" Visibility="Collapsed"
+                      Margin="0,8,0,0" Padding="0,8,0,0"
+                      BorderBrush="#2D2D33" BorderThickness="0,1,0,0">
+                <DockPanel LastChildFill="True">
+                  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4" LastChildFill="True">
+                    <Button x:Name="AddCustomSwatchBtn" DockPanel.Dock="Right"
+                            Content="+ Add" FontSize="11" Padding="8,2" Margin="0"/>
+                    <TextBlock Text="CUSTOM SWATCHES (right-click to remove)"
+                               FontSize="9" FontWeight="Bold" Foreground="#6B7280"
+                               VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <UniformGrid x:Name="CustomSwatchGrid" Rows="1" Columns="8"/>
+                </DockPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource HeaderText}" Text="SIMPL Windows preview - click any element to pick a swatch"/>
+          <Border BorderBrush="#2D2D33" BorderThickness="1" CornerRadius="4"
+                  Margin="0,0,0,18">
+            <Grid Height="180" x:Name="SwPreview" Background="#FFFFFF" Cursor="Hand"
+                  ToolTip="Click to pick the Background swatch">
+              <StackPanel Margin="14">
+                <TextBlock x:Name="SwTextSample" FontFamily="Consolas" FontSize="13"
+                           Text="Signal_Master_Volume_Set"
+                           Cursor="Hand" ToolTip="Click to pick the Text swatch"/>
+                <TextBlock x:Name="SwTextSample2" FontFamily="Consolas" FontSize="13"
+                           Margin="0,3,0,12" Text="Press1_to_Master_Volume_Up"
+                           Cursor="Hand" ToolTip="Click to pick the Text swatch"/>
+                <Border x:Name="SwNoDriving" Background="Transparent" Margin="0,0,0,3"
+                        HorizontalAlignment="Left"
+                        Cursor="Hand" ToolTip="Click to pick the No-Driving swatch">
+                  <TextBlock x:Name="SwNoDrivingText" FontFamily="Consolas" FontSize="13"
+                             Text="Signal_With_No_Driver"/>
+                </Border>
+                <Border x:Name="SwNoDestination" Background="Transparent" HorizontalAlignment="Left"
+                        Cursor="Hand" ToolTip="Click to pick the No-Destination swatch">
+                  <TextBlock x:Name="SwNoDestinationText" FontFamily="Consolas" FontSize="13"
+                             Text="Signal_With_No_Destination"/>
+                </Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <TextBlock Style="{StaticResource HeaderText}" Text="SIMPL+ preview - click background, or use role chips below"/>
+          <Border BorderBrush="#2D2D33" BorderThickness="1" CornerRadius="4">
+            <Grid x:Name="SplusPreview" Background="#FFFFFF"
+                  Cursor="Hand" ToolTip="Click to pick the Background swatch">
+              <TextBlock x:Name="SplusCode" Padding="14"
+                         FontFamily="Consolas" FontSize="13"
+                         TextWrapping="NoWrap"/>
+            </Grid>
+          </Border>
+
+          <Border Margin="0,10,0,0" Padding="10" Background="#16161A" CornerRadius="4"
+                  BorderBrush="#2D2D33" BorderThickness="1">
+            <DockPanel LastChildFill="True">
+              <Button x:Name="FontBtn" DockPanel.Dock="Right" Content="Font..."/>
+              <TextBlock x:Name="FontDisplay" VerticalAlignment="Center"
+                         Foreground="#9CA3AF" Text="Font: (default)"/>
+            </DockPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource HeaderText}" Text="SIMPL+ syntax roles - click a chip to pick a swatch"
+                     Margin="0,14,0,6"/>
+          <WrapPanel x:Name="RoleChipsPanel" Margin="0,0,0,14"/>
+
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

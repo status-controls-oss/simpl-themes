@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "monokai",
+  "name": "Monokai",
+  "description": "Wimer Hazenberg's Monokai - high-contrast classic with hot pink and lime accents.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Monokai",
+  "preview": [
+    0,
+    4,
+    5,
+    6
+  ],
+  "palette": [
+    "#272822",
+    "#3E3D32",
+    "#75715E",
+    "#F8F8F2",
+    "#F92672",
+    "#A6E22E",
+    "#E6DB74",
+    "#66D9EF",
+    "#AE81FF",
+    "#FD971F",
+    "#A1EFE4",
+    "#F8F8F0",
+    "#49483E",
+    "#960050",
+    "#1E0010",
+    "#FFFFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 9,
+    "NoDestinationIdx": 4
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 6,
+    "ReservedWordIdx": 4,
+    "PreprocessorIdx": 8,
+    "FunctionsIdx": 5,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

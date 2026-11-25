@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "alucard",
+  "name": "Alucard",
+  "description": "The light counterpart to Dracula - same accents, inverted background.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Dracula",
+  "preview": [
+    0,
+    10,
+    12,
+    6
+  ],
+  "palette": [
+    "#F1F2F8",
+    "#CFCFDE",
+    "#635D78",
+    "#1F1F1F",
+    "#6F42C1",
+    "#036A96",
+    "#14710A",
+    "#846E15",
+    "#A34D14",
+    "#CB3A2A",
+    "#A3144D",
+    "#2A4DCC",
+    "#644AC9",
+    "#4A4A57",
+    "#FFFFFF",
+    "#E8E9F0"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 8,
+    "NoDestinationIdx": 9
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 6,
+    "ReservedWordIdx": 10,
+    "PreprocessorIdx": 4,
+    "FunctionsIdx": 7,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

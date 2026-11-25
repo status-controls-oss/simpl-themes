@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "ayu-light",
+  "name": "Ayu Light",
+  "description": "Ayu's minimalist light theme - clean, low-saturation, easy on the eyes in daylight.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "Ayu",
+  "preview": [
+    0,
+    5,
+    7,
+    9
+  ],
+  "palette": [
+    "#FCFCFC",
+    "#F0F0F0",
+    "#ABB0B6",
+    "#5C6166",
+    "#828C99",
+    "#FA8D3E",
+    "#F07171",
+    "#86B300",
+    "#F2AE49",
+    "#399EE6",
+    "#55B4D4",
+    "#A37ACC",
+    "#4CBF99",
+    "#E6BA7E",
+    "#FF8F40",
+    "#FFFFFF"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 5,
+    "NoDestinationIdx": 6
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 7,
+    "ReservedWordIdx": 11,
+    "PreprocessorIdx": 9,
+    "FunctionsIdx": 8,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}

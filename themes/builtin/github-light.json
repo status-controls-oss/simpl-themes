@@ -1,0 +1,54 @@
+{
+  "schema": 2,
+  "id": "github-light",
+  "name": "GitHub Light",
+  "description": "GitHub's official light theme - clean neutral palette familiar to every dev.",
+  "author": "Built-in",
+  "builtin": true,
+  "group": "GitHub",
+  "preview": [
+    0,
+    5,
+    6,
+    7
+  ],
+  "palette": [
+    "#FFFFFF",
+    "#F6F8FA",
+    "#6E7781",
+    "#1F2328",
+    "#24292F",
+    "#0969DA",
+    "#8250DF",
+    "#1A7F37",
+    "#9A6700",
+    "#FB8500",
+    "#CF222E",
+    "#BF3989",
+    "#1B7C83",
+    "#6639BA",
+    "#D4A72C",
+    "#4D5566"
+  ],
+  "simplWindows": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "NoDrivingIdx": 9,
+    "NoDestinationIdx": 10
+  },
+  "simplPlus": {
+    "BackgroundIdx": 0,
+    "TextIdx": 3,
+    "CommentIdx": 2,
+    "StringIdx": 7,
+    "ReservedWordIdx": 6,
+    "PreprocessorIdx": 5,
+    "FunctionsIdx": 8,
+    "font": {
+      "name": "Consolas",
+      "size": 11,
+      "bold": false,
+      "italic": false
+    }
+  }
+}
