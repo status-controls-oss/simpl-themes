@@ -6,6 +6,15 @@ Ships with popular palettes (Solarized, Gruvbox, Dracula, Nord, Monokai, One Dar
 
 Repo: <https://github.com/status-controls-oss/simpl-themes>
 
+![SIMPL Themes showing the Dracula theme: the theme list, its palette, and previews of SIMPL Windows signals and SIMPL+ code](docs/screenshot-dracula.png)
+
+<details>
+<summary>Solarized Light</summary>
+
+![SIMPL Themes showing the Solarized Light theme](docs/screenshot-solarized-light.png)
+
+</details>
+
 ## Install
 
 1. Download the latest release zip from <https://github.com/status-controls-oss/simpl-themes/releases>, or `git clone https://github.com/status-controls-oss/simpl-themes.git`.
@@ -110,6 +119,7 @@ simpl-themes/
     builtin/                    ← shipped themes (committed)
     user/                       ← your saved themes (gitignored)
   backups/                      ← pre-apply snapshots + apply logs (gitignored)
+  docs/                         ← README screenshots (not in the release zip)
   tests/Test-Repo.ps1           ← checks the scripts and built-in themes (CI; not in the release zip)
   .github/                      ← CI, CodeQL, Scorecard and release workflows
 ```

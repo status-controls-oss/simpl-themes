@@ -3,6 +3,7 @@
 .gitignore     export-ignore
 .github/       export-ignore
 tests/         export-ignore
+docs/          export-ignore
 .claude/       export-ignore
 samples/       export-ignore
 
