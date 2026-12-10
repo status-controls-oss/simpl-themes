@@ -962,7 +962,7 @@ function Refresh-ThemeList {
         $t1.Text       = $_.Name
         $t1.FontWeight = 'SemiBold'
         $t2 = New-Object Windows.Controls.TextBlock
-        $t2.Text       = if ($_.Builtin) { "Built-in" } elseif ($_.Author) { "by $($_.Author)" } else { "Custom" }
+        $t2.Text       = if ($_.Id -eq '__current__') { "Live settings, not saved" } elseif ($_.Builtin) { "Built-in" } elseif ($_.Author) { "by $($_.Author)" } else { "Custom" }
         $t2.FontSize   = 10
         $t2.Foreground = '#9CA3AF'
         [void]$sp.Children.Add($t1); [void]$sp.Children.Add($t2)

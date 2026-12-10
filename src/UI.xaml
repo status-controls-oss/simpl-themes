@@ -140,8 +140,16 @@
                 <Button x:Name="SaveBtn"      Content="Save"/>
                 <Button x:Name="SaveAsBtn"    Content="Save As..."/>
                 <Button x:Name="RevertBtn"    Content="Revert"/>
-                <Button x:Name="DeleteBtn"    Content="Delete"
-                        Background="#7F1D1D" Foreground="#FECACA"/>
+                <!-- Colors go in a style, not on the button, so the
+                     disabled trigger in the Button template can grey it out. -->
+                <Button x:Name="DeleteBtn"    Content="Delete">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                      <Setter Property="Background" Value="#7F1D1D"/>
+                      <Setter Property="Foreground" Value="#FECACA"/>
+                    </Style>
+                  </Button.Style>
+                </Button>
               </StackPanel>
               <StackPanel Orientation="Vertical">
                 <TextBlock x:Name="EditingTitle" Text="(no selection)"
