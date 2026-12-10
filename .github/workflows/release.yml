@@ -32,14 +32,19 @@ jobs:
         shell: powershell
         run: .\tests\Test-Repo.ps1
 
-      # git archive packages exactly the tracked files at the tag; export-ignore in
-      # .gitattributes keeps .github, tests and the git config files out.
+      # git archive packages the tracked files at the tag, minus the dev files
+      # excluded below. The exclusions live here, not as export-ignore in
+      # .gitattributes: GitHub's source tarball honors export-ignore, and Scorecard
+      # reads that tarball, so hiding .github there hid the workflows and
+      # dependabot.yml from its checks.
       - name: Package
         id: package
         shell: pwsh
         run: |
           $name = "simpl-themes-$env:GITHUB_REF_NAME.zip"
-          git archive --format=zip --prefix="simpl-themes-$env:GITHUB_REF_NAME/" -o $name HEAD
+          git archive --format=zip --prefix="simpl-themes-$env:GITHUB_REF_NAME/" -o $name HEAD -- . `
+            ':(exclude).gitattributes' ':(exclude).gitignore' ':(exclude).github' `
+            ':(exclude)tests' ':(exclude)docs' ':(exclude).claude' ':(exclude)samples'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $zip = (Resolve-Path $name).Path
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
